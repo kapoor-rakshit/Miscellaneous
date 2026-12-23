@@ -603,8 +603,9 @@ REFERENCE: https://docs.github.com/en/actions/how-tos/write-workflows/use-workfl
            https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/managing-a-branch-protection-rule
            https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches#about-branch-protection-rules
 1. Validation check for PRs
+-------------------------------------------
 - Create a YML file under following directory in your repository
-- .github/workflows/validate-pr-branch.yml
+  .github/workflows/validate-pr-branch.yml
 Eg:
 name: Validate PR Branch Name
 on:
@@ -628,3 +629,43 @@ jobs:
             echo "   - NAME/bugfix/NAME_54321"
             exit 1
           fi
+
+2. Add code reviewers to PR
+--------------------------------------
+REFERENCE: https://docs.github.com/en/repositories/managing-your-repositories-settings-and-features/customizing-your-repository/about-code-owners
+- Create a CODEOWNERS file under following directory in your repository
+  .github/CODEOWNERS
+- Create teams for your ORGANIZATION at https://github.com/orgs/YOUR-ORG/teams
+  having relevant members in each team
+  Eg: backend-reviewer (BEmember1, BEmember2) || frontend-reviewer (FEmember1, FEmember2) || platform-team (PLmember1, PLmember2)
+Eg: CODEOWNERS file
+# Rules: last-matching-rule wins. Order matters.
+# --------------------------------------------------------------------------
+# Fallback owner — anything not matched below.
+# --------------------------------------------------------------------------
+*                                       @YOUR-ORG/platform-team
+
+# --------------------------------------------------------------------------
+# CI / Actions surface — trust boundary. Any change here directly affects
+# how every workflow runs, so it requires platform + backend sign-off.
+# --------------------------------------------------------------------------
+/.github/                               @YOUR-ORG/platform-team @YOUR-ORG/backend-reviewer
+/.github/workflows/                     @YOUR-ORG/platform-team @YOUR-ORG/backend-reviewer
+/.github/CODEOWNERS                     @YOUR-ORG/platform-team @YOUR-ORG/backend-reviewer
+
+# --------------------------------------------------------------------------
+# Hybris
+# --------------------------------------------------------------------------
+/hybris/                                @YOUR-ORG/platform-team @YOUR-ORG/backend-reviewer
+
+# --------------------------------------------------------------------------
+# Backoffice / SmartEdit UI extensions — frontend team reviews the UI layer.
+# --------------------------------------------------------------------------
+/hybris/bin/custom/STOREFRONT/backoffice/                              @YOUR-ORG/frontend-reviewer @YOUR-ORG/backend-reviewer
+/hybris/bin/custom/STOREFRONT/backoffice/smartedit/                    @YOUR-ORG/frontend-reviewer
+/hybris/bin/custom/STOREFRONT/backoffice/smarteditaddon/               @YOUR-ORG/frontend-reviewer
+
+# --------------------------------------------------------------------------
+# JavaScript storefront (Spartacus / composable storefront) — frontend team.
+# --------------------------------------------------------------------------
+/js-storefront/                         @YOUR-ORG/frontend-reviewer
